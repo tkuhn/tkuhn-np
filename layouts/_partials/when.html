@@ -6,7 +6,9 @@
 
     dateStyle = 'range'  "2015 – 2022" from the startYear and endYear columns;
                          "Since 2023" while there is no end, "From 2027" when
-                         it has yet to start; a degree is one year
+                         it has yet to start; a degree is one point in time.
+                         Where the columns carry a month ("2015-09") it is
+                         printed too: "Sep 2015 – Dec 2022", "Jan – Apr 2015"
     dateStyle = 'day'    "26 Mar 2026"
     otherwise            "2026"
 */ -}}
@@ -15,14 +17,20 @@
 {{- $style := "" -}}
 {{- with .sec }}{{ $style = .dateStyle | default "" }}{{ end -}}
 {{- if eq $style "range" -}}
-  {{- with index $row "startYear" -}}
-    {{- $out = . -}}
+  {{- $s := partial "ym.html" (index $row "startYear") -}}
+  {{- with $s -}}
+    {{- $out = $s.text -}}
     {{- if ne (index $row "entryKind") "degree" -}}
-      {{- $end := index $row "endYear" -}}
-      {{- if not $end -}}
-        {{- $out = printf (cond (gt (int .) now.Year) "From %s" "Since %s") . -}}
-      {{- else if ne $end . -}}
-        {{- $out = printf "%s – %s" . $end -}}
+      {{- $e := partial "ym.html" (index $row "endYear") -}}
+      {{- if not $e -}}
+        {{- $nowMonths := add (mul now.Year 12) (sub (int now.Month) 1) -}}
+        {{- $out = printf (cond (gt $s.from $nowMonths) "From %s" "Since %s") $s.text -}}
+      {{- else if ne $e.text $s.text -}}
+        {{- $out = printf "%s – %s" $s.text $e.text -}}
+        {{- /* Within one year the year is said once: "Jan – Apr 2015". */ -}}
+        {{- if and $s.month $e.month (eq $s.year $e.year) -}}
+          {{- $out = printf "%s – %s" $s.mon $e.text -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

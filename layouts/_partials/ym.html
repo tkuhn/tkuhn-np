@@ -1,0 +1,36 @@
+{{- /*
+  Reads a year, or a year and month, as the network gives it: "2015" (xsd:gYear)
+  or "2015-09" (xsd:gYearMonth). A full date is read down to its month.
+
+  Args: the literal. Returns a dict, empty when it is not a date:
+    year   2015
+    month  9, or 0 when only the year is known
+    text   "Sep 2015", or "2015" without a month; the space does not break, so
+           that a range wraps at its dash and not inside a date
+    mon    "Sep", or "" without a month
+    from   months since year 0 at which it begins        (2015-09 -> Sep 2015)
+    to     months since year 0 at which it has ended: the end of the month, or
+           of the year when only the year is known       (2015 -> Jan 2016)
+*/ -}}
+{{- $out := dict -}}
+{{- $v := trim (printf "%v" (. | default "")) " " -}}
+{{- with findRESubmatch `^(\d{4})(?:-(\d{2}))?` $v 1 -}}
+  {{- $m := index . 0 -}}
+  {{- $year := int (index $m 1) -}}
+  {{- $month := 0 -}}
+  {{- with index $m 2 }}{{ $month = int (strings.TrimLeft "0" .) }}{{ end -}}
+  {{- if or (lt $month 0) (gt $month 12) }}{{ $month = 0 }}{{ end -}}
+  {{- $names := slice "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec" -}}
+  {{- $mon := "" -}}
+  {{- $text := printf "%d" $year -}}
+  {{- $from := mul $year 12 -}}
+  {{- $to := add $from 12 -}}
+  {{- if $month -}}
+    {{- $mon = index $names (sub $month 1) -}}
+    {{- $text = printf "%s\u00a0%d" $mon $year -}}
+    {{- $from = add $from (sub $month 1) -}}
+    {{- $to = add $from 1 -}}
+  {{- end -}}
+  {{- $out = dict "year" $year "month" $month "text" $text "mon" $mon "from" $from "to" $to -}}
+{{- end -}}
+{{- return $out -}}

@@ -99,7 +99,8 @@ href = 'https://mastodon.social/@tkuhn'
 #   display    'timeline' draws the entries as bars on a time axis, 'cards'
 #              lays them out as a grid; anything else is a list of rows
 #   dateStyle  'day' prints "26 Mar 2026", 'range' prints "2015 – 2022" from the
-#              startYear and endYear columns; anything else prints the year
+#              startYear and endYear columns, or "Sep 2015 – Dec 2022" where
+#              they carry a month; anything else prints the year
 #   latest     a singular noun; the section's newest entry is then featured in
 #              the dark band on the home page as "Latest <noun>"
 # ---------------------------------------------------------------------------
