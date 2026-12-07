@@ -8,6 +8,11 @@ title = 'Tobias Kuhn'
 
 disableKinds = ['rss']
 
+# Entries are dated by the network, and some dates lie ahead: a project that has
+# been awarded but starts next year, an event that is still to come. Hugo leaves
+# out pages with a future date unless told otherwise.
+buildFuture = true
+
 # ---------------------------------------------------------------------------
 # The theme comes from the published module. `hugo mod get` pins the version in
 # go.mod; `hugo mod get -u github.com/Nanopublication/nanopub-hugo` moves it

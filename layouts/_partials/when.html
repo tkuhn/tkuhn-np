@@ -5,7 +5,8 @@
   Returns a string, empty when the entry has no date.
 
     dateStyle = 'range'  "2015 – 2022" from the startYear and endYear columns;
-                         "Since 2023" while there is no end; a degree is one year
+                         "Since 2023" while there is no end, "From 2027" when
+                         it has yet to start; a degree is one year
     dateStyle = 'day'    "26 Mar 2026"
     otherwise            "2026"
 */ -}}
@@ -19,7 +20,7 @@
     {{- if ne (index $row "entryKind") "degree" -}}
       {{- $end := index $row "endYear" -}}
       {{- if not $end -}}
-        {{- $out = printf "Since %s" . -}}
+        {{- $out = printf (cond (gt (int .) now.Year) "From %s" "Since %s") . -}}
       {{- else if ne $end . -}}
         {{- $out = printf "%s – %s" . $end -}}
       {{- end -}}
