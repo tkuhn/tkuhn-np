@@ -12,11 +12,16 @@
     - <template data-bind-each> repeats its content once per value.
   `link-target` on <nanopub-item> is from 0.4.0.
 
-  Opt a section in with `details = 'live'` in hugo.toml. It only works where
-  the entry is the FIRST node of the assertion graph, because that is the only
-  node <nanopub-item> reads. That holds for talks; it does not for publications
-  (the journal comes first), awards, projects or career entries (a person
-  does), so those would render empty.
+  Opt a section in with `details = 'live'` in hugo.toml. <nanopub-item> shows
+  one resource of the assertion: from 0.6.0 on, the one the nanopublication
+  introduces (npx:introduces), else the first with an rdfs:label, else the
+  first. Up to 0.5.0 it was always the first, which was the entry for talks
+  but the journal for publications and a person for awards, projects and
+  career entries, so those rendered empty.
+
+  The bindings below are what a talk carries: a description and rdfs:seeAlso
+  links. A section whose entries hold something else (a paper's abstract, say)
+  needs bindings of its own before it is worth opting in.
 
   Context: the page.
 */ -}}
